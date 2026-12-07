@@ -163,7 +163,7 @@ function renderDiagnostic(){
   if(!groups[q.skill])groups[q.skill]={total:0,correct:0,wrong:[]};
   const x=groups[q.skill];x.total++;
   if(s.answers[i]===q.answer)x.correct++;
-  else x.wrong.push(q.qid);
+  else x.wrong.push(i+1);
  });
  const entries=Object.entries(groups).map(([skill,x])=>({
   skill,...x,rate:x.total?x.correct/x.total:0,guide:(DIAGNOSTIC_GUIDES[activeId]||{})[skill]
@@ -187,7 +187,7 @@ function renderDiagnostic(){
   item.append(el('span','diagnostic-status '+level.cls,level.label));
   item.append(el('p','diagnostic-advice',x.guide.review+' '+level.comment));
   if(x.wrong.length){
-   item.append(el('p','diagnostic-wrong','相關錯題題號：'+x.wrong.join('、')+'。可按「只查看錯題」集中重溫。'));
+   item.append(el('p','diagnostic-wrong','本課錯題：第 '+x.wrong.join('、')+' 題。可按「只查看錯題」集中重溫。'));
   }else{
    item.append(el('p','diagnostic-wrong','此範疇全部答對，繼續保持。'));
   }
@@ -215,7 +215,7 @@ function renderQuestions(){
   if(s.submitted&&wrongOnly&&s.answers[i]===q.answer)return;
   if(!s.submitted&&s.retryIds?.length&&!s.retryIds.includes(q.qid))return;
   const card=el('section','question');card.id='q'+(i+1);if(s.submitted)card.classList.add(s.answers[i]===q.answer?'correct-q':'wrong-q');
-  card.append(el('span','tag',q.type));const title=el('h3');title.append(el('span','number',(i+1)+'. '),document.createTextNode(q.question));card.append(title);
+  const title=el('h3');title.append(el('span','number',(i+1)+'. '),document.createTextNode(q.question));card.append(title);
   const fs=el('fieldset','options');fs.setAttribute('aria-label','第'+(i+1)+'題選項');
   q.options.forEach((option,j)=>{const label=el('label','option');if(s.submitted&&j===q.answer)label.classList.add('good');if(s.submitted&&j===s.answers[i]&&j!==q.answer)label.classList.add('bad');
    const inp=el('input');inp.type='radio';inp.name=activeId+'_q'+i;inp.value=String(j);inp.checked=s.answers[i]===j;inp.disabled=s.submitted;inp.addEventListener('change',()=>{if(!current().submitted){current().answers[i]=j;save(activeId);updateControls();updateCards()}});
